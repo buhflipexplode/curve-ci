@@ -20,7 +20,9 @@ build() {
 	cd "mg-$pkgver" || return 1
 	mkdir -p "$srcdir/compat/sys"
 	cp -f "$srcdir/queue.h" "$srcdir/compat/sys/queue.h"
-	CC=cc CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=. -I$srcdir/compat" 		./configure --prefix=/usr --mandir=/usr/share/man || return 1
+	sed -i '1i #include <utmp.h>' main.c || return 1
+	CC=cc CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=. -I$srcdir/compat" \
+		./configure --prefix=/usr --mandir=/usr/share/man || return 1
 	make -j"$(nproc)"
 }
 
