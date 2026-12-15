@@ -1,5 +1,5 @@
 {
   "mode": "custom",
-  "packages": "slurp,mg,fastfetch,appimage-run",
+  "packages": "mg",
   "prior_run_id": "49572153347"
 }
