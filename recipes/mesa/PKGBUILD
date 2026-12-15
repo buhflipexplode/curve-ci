@@ -6,14 +6,36 @@ pkgdesc='Open-source OpenGL, EGL, GBM, and Vulkan graphics implementation (Wayla
 url='https://www.mesa3d.org/'
 arch='x86_64'
 license='MIT AND SGI-B-2.0 AND Khronos'
-depends='lovelibc libc++ libunwind llvm libdrm wayland libglvnd expat zlib zstd libelf'
+depends='lovelibc libc++ libunwind llvm libdrm wayland libglvnd libdisplay-info plugd expat zlib zstd libelf'
 makedepends='meson ninja pkgconf python python-mako python-pyyaml python-packaging wayland-protocols flex byacc glslang-validator'
 source='https://archive.mesa3d.org/mesa-25.3.6.tar.xz'
 sha256sums='59217efeac3b64e7ced958324b9db7494f1e0741aeb22d780276514cc1b8f206'
 
 build() {
 	cd "mesa-$pkgver" || return 1
-	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 	CXXFLAGS="${CXXFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=release 			-Dplatforms=wayland 			-Dgallium-drivers=softpipe,llvmpipe,virgl 			-Dvulkan-drivers=swrast,virtio 			-Degl=enabled 			-Dgbm=enabled 			-Dgles2=enabled 			-Dopengl=true 			-Dglvnd=enabled 			-Dllvm=enabled 			-Dshared-llvm=enabled 			-Dglx=disabled 			-Dvalgrind=disabled 			-Dlibunwind=disabled 			-Dzstd=enabled 			-Dxmlconfig=enabled 			-Dgallium-va=disabled 			-Dgallium-rusticl=false 			-Dmicrosoft-clc=disabled 			-Dintel-rt=disabled || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+	CXXFLAGS="${CXXFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+		meson setup build --prefix=/usr --buildtype=release \
+			-Dcpp_rtti=false \
+			-Dplatforms=wayland \
+			-Dgallium-drivers=softpipe,llvmpipe,virgl \
+			-Dvulkan-drivers=swrast,virtio \
+			-Degl=enabled \
+			-Dgbm=enabled \
+			-Dgles2=enabled \
+			-Dopengl=true \
+			-Dglvnd=enabled \
+			-Dllvm=enabled \
+			-Dshared-llvm=enabled \
+			-Dglx=disabled \
+			-Dvalgrind=disabled \
+			-Dlibunwind=disabled \
+			-Dzstd=enabled \
+			-Dxmlconfig=enabled \
+			-Dgallium-va=disabled \
+			-Dgallium-rusticl=false \
+			-Dmicrosoft-clc=disabled \
+			-Dintel-rt=disabled || return 1
 	ninja -C build
 }
 
