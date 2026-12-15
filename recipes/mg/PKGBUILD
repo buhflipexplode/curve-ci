@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=mg
+pkgver=7.3
+pkgrel=1
+pkgdesc='Microscopic GNU/Emacs-style public domain terminal text editor (OpenBSD portable)'
+url='https://github.com/ibara/mg'
+arch='x86_64'
+license='LicenseRef-Public-Domain'
+depends='lovelibc ncurses'
+source='https://github.com/ibara/mg/releases/download/mg-7.3/mg-7.3.tar.gz'
+sha256sums='1fd52feed9a96b93ef16c28ec4ff6cb25af85542ec949867bffaddee203d1e95'
+
+build() {
+	cd "mg-$pkgver" || return 1
+	CC=cc CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr --mandir=/usr/share/man || return 1
+	make -j"$(nproc)"
+}
+
+package() {
+	cd "mg-$pkgver" || return 1
+	install -Dm755 mg "$pkgdir/usr/bin/mg"
+	install -Dm644 mg.1 "$pkgdir/usr/share/man/man1/mg.1"
+	install -Dm644 README "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

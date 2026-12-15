@@ -1,0 +1,5 @@
+{
+  "mode": "custom",
+  "packages": "sudo,xdg-utils,grim,slurp,wlr-randr,mg",
+  "prior_run_id": "49572153347"
+}

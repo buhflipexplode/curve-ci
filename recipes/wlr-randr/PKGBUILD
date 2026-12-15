@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=wlr-randr
+pkgver=0.5.0
+pkgrel=1
+pkgdesc='Utility to manage outputs of a Wayland compositor'
+url='https://gitlab.freedesktop.org/emersion/wlr-randr'
+arch='x86_64'
+license='MIT'
+depends='lovelibc wayland'
+makedepends='meson ninja pkgconf'
+source='https://gitlab.freedesktop.org/-/project/24427/uploads/f8962ddf6214513fcb3da76c05ce2ef9/wlr-randr-0.5.0.tar.gz'
+sha256sums='a64b6eb296d1c75af098fa2d229f9aaf3ceae45eeff24056930bd4bc613c6a5e'
+
+build() {
+	cd "wlr-randr-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dwerror=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "wlr-randr-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

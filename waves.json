@@ -17,6 +17,9 @@
     "pixman",
     "libpng",
     "dejavu-fonts",
+    "sudo",
+    "xdg-utils",
+    "mg",
     "wayland",
     "seatd",
     "libglvnd",
@@ -44,7 +47,10 @@
   ],
   "wave4": [
     "fcft",
-    "wlroots"
+    "wlroots",
+    "grim",
+    "slurp",
+    "wlr-randr"
   ],
   "wave5": [
     "foot",

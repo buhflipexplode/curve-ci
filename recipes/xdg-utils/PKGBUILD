@@ -1,0 +1,28 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=xdg-utils
+pkgver=1.2.1
+pkgrel=1
+pkgdesc='Command line tools that assist applications with desktop integration tasks'
+url='https://www.freedesktop.org/wiki/Software/xdg-utils/'
+arch='any'
+license='MIT'
+source='https://gitlab.freedesktop.org/xdg/xdg-utils/-/archive/v1.2.1/xdg-utils-v1.2.1.tar.gz'
+sha256sums='f6b648c064464c2636884c05746e80428110a576f8daacf46ef2e554dcfdae75'
+
+build() {
+	cd "xdg-utils-v$pkgver/scripts" || return 1
+	for _s in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource 		xdg-open xdg-email xdg-screensaver xdg-settings; do
+		printf 'Name\n\n%s - XDG desktop integration utility\n\nDescription\n' "$_s" > "$_s.txt"
+		awk -f generate-help-script.awk "$_s.in" | sed "s/@NAME@/$_s/g" > "$_s" || return 1
+		chmod 755 "$_s"
+	done
+}
+
+package() {
+	cd "xdg-utils-v$pkgver" || return 1
+	install -dm755 "$pkgdir/usr/bin"
+	for _s in xdg-desktop-menu xdg-desktop-icon xdg-mime xdg-icon-resource 		xdg-open xdg-email xdg-screensaver xdg-settings; do
+		install -m755 "scripts/$_s" "$pkgdir/usr/bin/$_s"
+	done
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

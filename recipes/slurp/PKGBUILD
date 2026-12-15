@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=slurp
+pkgver=1.5.0
+pkgrel=1
+pkgdesc='Select a region in a Wayland compositor (Cairo-free pixman build)'
+url='https://github.com/emersion/slurp'
+arch='x86_64'
+license='MIT AND 0BSD'
+depends='lovelibc wayland pixman libxkbcommon'
+makedepends='meson ninja pkgconf wayland-protocols'
+source='
+	https://github.com/emersion/slurp/releases/download/v1.5.0/slurp-1.5.0.tar.gz
+	pool-buffer.h
+	pool-buffer.c
+	render.c
+'
+sha256sums='
+	eeb282b2adc8db5614b852596340b69da6f3954cf6cfbdc4392da509c934208a
+	6f79d6170c5e8c5c65d11674e0a09c7d51c234d5aa56771e943b483dea69f27b
+	a78869c51c5add5bac7cf2d4394eafdaa37685ddb3e7751c006b7ff0fb29eb71
+	8e4bf5fdabdb1d8b0fa17fce9d1bb12983ae37f70326ae6295665feb6ffd00ee
+'
+
+build() {
+	cd "slurp-$pkgver" || return 1
+	cp -f "$srcdir/pool-buffer.h" include/pool-buffer.h
+	cp -f "$srcdir/pool-buffer.c" pool-buffer.c
+	cp -f "$srcdir/render.c" render.c
+	sed -i "s/dependency('cairo')/dependency('pixman-1')/" meson.build || return 1
+	sed -i '/cairo_identity_matrix/d; /cairo_scale/d' main.c || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dwerror=false 			-Dman-pages=disabled || return 1
+	ninja -C build
+}
+
+package() {
+	cd "slurp-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
