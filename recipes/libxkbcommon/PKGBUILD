@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 pkgname=libxkbcommon
-pkgver=1.13.3
+pkgver=1.9.2
 pkgrel=1
 pkgdesc='Keymap handling library for toolkits and window systems'
 url='https://xkbcommon.org/'
@@ -8,12 +8,17 @@ arch='x86_64'
 license='MIT'
 depends='lovelibc xkeyboard-config wayland'
 makedepends='meson ninja pkgconf byacc wayland-protocols'
-source="libxkbcommon-$pkgver.tar.gz::https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-1.13.3.tar.gz"
-sha256sums='b50339154ec5351fe985cfa874cd3367e1e656b2688a1f23f3ed856fbb94d6f2'
+source="libxkbcommon-$pkgver.tar.gz::https://github.com/xkbcommon/libxkbcommon/archive/refs/tags/xkbcommon-$pkgver.tar.gz"
+sha256sums='8d68a8b45796f34f7cace357b9f89b8c92b158557274fef5889b03648b55fe59'
 
 build() {
 	cd "libxkbcommon-xkbcommon-$pkgver" || return 1
-	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Denable-x11=false 			-Denable-wayland=true 			-Denable-docs=false 			-Denable-tools=true || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+		meson setup build --prefix=/usr --buildtype=plain \
+			-Denable-x11=false \
+			-Denable-wayland=true \
+			-Denable-docs=false \
+			-Denable-tools=true || return 1
 	ninja -C build
 }
 

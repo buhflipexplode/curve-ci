@@ -8,13 +8,21 @@ arch='x86_64'
 license='HPND-sell-variant'
 depends='lovelibc expat freetype'
 makedepends='meson ninja pkgconf python'
-source='https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.4/fontconfig-2.18.4.tar.xz'
-sha256sums='95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3'
+source='
+	https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.4/fontconfig-2.18.4.tar.xz
+	fc-gperf.py
+'
+sha256sums='
+	95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3
+	894662a30ae592f19b906ce33891e1094879d4e54b30b7b2a3f1abbfd16c93df
+'
 
 build() {
 	cd "fontconfig-$pkgver" || return 1
-	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --sysconfdir=/etc --localstatedir=/var --buildtype=plain 			-Ddoc=disabled 			-Dnls=disabled 			-Dtests=disabled 			-Dcache-build=disabled 			-Dxml-backend=expat || return 1
-	ninja -C build
+	mkdir -p "$srcdir/bin"
+	install -m755 "$srcdir/fc-gperf.py" "$srcdir/bin/gperf"
+	PATH="$srcdir/bin:$PATH" 	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --sysconfdir=/etc --localstatedir=/var --buildtype=plain 			-Ddoc=disabled 			-Dnls=disabled 			-Dtests=disabled 			-Dcache-build=disabled 			-Dxml-backend=expat || return 1
+	PATH="$srcdir/bin:$PATH" ninja -C build
 }
 
 package() {
