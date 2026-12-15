@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: 0BSD
 pkgname=foot
 pkgver=1.28.0
-pkgrel=1
+pkgrel=2
 pkgdesc='Fast, lightweight and minimalistic Wayland terminal emulator'
 url='https://codeberg.org/dnkl/foot'
 arch='x86_64'
@@ -13,7 +13,13 @@ sha256sums='4296be402b5684d049534598e69db92b918f92beac9dab76b585207045f0b037'
 
 build() {
 	cd foot || return 1
-	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Ddocs=disabled 			-Dtests=false 			-Dgrapheme-clustering=enabled 			-Dutmp-backend=none 			-Dterminfo=enabled || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+		meson setup build --prefix=/usr --buildtype=plain \
+			-Ddocs=disabled \
+			-Dtests=false \
+			-Dgrapheme-clustering=enabled \
+			-Dutmp-backend=none \
+			-Dterminfo=disabled || return 1
 	ninja -C build
 }
 
