@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=vulkan-headers
+pkgver=1.4.363.0
+pkgrel=1
+pkgdesc='Vulkan header files and API registry'
+url='https://github.com/KhronosGroup/Vulkan-Headers'
+arch='any'
+license='Apache-2.0'
+makedepends='cmake ninja'
+source="vulkan-headers-$pkgver.tar.gz::https://github.com/KhronosGroup/Vulkan-Headers/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+sha256sums='4a078be12bef21cfebc09d878b77a63cff9d68f899254a0b00d0e37ef73e7f7e'
+
+build() {
+	cd "Vulkan-Headers-vulkan-sdk-$pkgver" || return 1
+	cmake -B build -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_BUILD_TYPE=None || return 1
+	ninja -C build
+}
+
+package() {
+	cd "Vulkan-Headers-vulkan-sdk-$pkgver" || return 1
+	DESTDIR="$pkgdir" ninja -C build install || return 1
+	install -Dm644 LICENSE.md "$pkgdir/usr/share/licenses/$pkgname/LICENSE.md"
+}

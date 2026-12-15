@@ -21,6 +21,7 @@
     "seatd",
     "libglvnd",
     "eglexternalplatform",
+    "libdisplay-info",
     "python-markupsafe",
     "python-mako",
     "python-pyyaml",

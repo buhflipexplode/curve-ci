@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libpciaccess
+pkgver=0.19
+pkgrel=1
+pkgdesc='X11 PCI access library'
+url='https://gitlab.freedesktop.org/xorg/lib/libpciaccess'
+arch='x86_64'
+license='MIT'
+depends='lovelibc zlib'
+makedepends='meson ninja pkgconf'
+source='https://www.x.org/releases/individual/lib/libpciaccess-0.19.tar.xz'
+sha256sums='3c55aa86c82e54a4e3109786f0463530d53b36b6d1cfd14616454f985dd2aa43'
+
+build() {
+	cd "libpciaccess-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain -Dzlib=enabled || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libpciaccess-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

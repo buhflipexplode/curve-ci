@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=dejavu-fonts
+pkgver=2.37
+pkgrel=1
+pkgdesc='Font family based on the Bitstream Vera Fonts with wider Unicode coverage'
+url='https://dejavu-fonts.github.io/'
+arch='any'
+license='Bitstream-Vera'
+source='https://github.com/dejavu-fonts/dejavu-fonts/releases/download/version_2_37/dejavu-fonts-ttf-2.37.tar.bz2'
+sha256sums='fa9ca4d13871dd122f61258a80d01751d603b4d3ee14095d65453b4e846e17d7'
+
+package() {
+	cd "dejavu-fonts-ttf-$pkgver" || return 1
+	install -dm755 "$pkgdir/usr/share/fonts/TTF" 		"$pkgdir/usr/share/fontconfig/conf.avail" 		"$pkgdir/usr/share/fontconfig/conf.d"
+	install -m644 ttf/*.ttf "$pkgdir/usr/share/fonts/TTF/"
+	for _c in fontconfig/*.conf; do
+		_b=${_c##*/}
+		install -m644 "$_c" "$pkgdir/usr/share/fontconfig/conf.avail/$_b"
+		ln -s "../conf.avail/$_b" "$pkgdir/usr/share/fontconfig/conf.d/$_b"
+	done
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

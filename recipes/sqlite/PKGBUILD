@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=sqlite
+pkgver=3.55.0
+pkgrel=1
+pkgdesc='Self-contained, serverless, transactional SQL database engine'
+url='https://www.sqlite.org/'
+arch='x86_64'
+license='blessing'
+depends='lovelibc zlib'
+source='https://www.sqlite.org/2026/sqlite-autoconf-3550000.tar.gz'
+sha256sums='1d9c4569215c99f8e8e1c4a8aa405a89105de45bb1ce010a6bfba9dfa74049e8'
+
+build() {
+	cd "sqlite-autoconf-3550000" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=. -DSQLITE_ENABLE_FTS3=1 -DSQLITE_ENABLE_FTS4=1 -DSQLITE_ENABLE_FTS5=1 -DSQLITE_ENABLE_COLUMN_METADATA=1 -DSQLITE_ENABLE_UNLOCK_NOTIFY=1 -DSQLITE_ENABLE_DBSTAT_VTAB=1 -DSQLITE_SECURE_DELETE=1" 		./configure --prefix=/usr --disable-static --enable-fts5 || return 1
+	make -j"$(nproc)"
+}
+
+package() {
+	cd "sqlite-autoconf-3550000" || return 1
+	make DESTDIR="$pkgdir" install || return 1
+	rm -f "$pkgdir"/usr/lib/*.a "$pkgdir"/usr/lib/*.la
+	install -dm755 "$pkgdir/usr/share/licenses/$pkgname"
+	sed -n '1,12p' sqlite3.h > "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

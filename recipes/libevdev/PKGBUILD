@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libevdev
+pkgver=1.14.0
+pkgrel=1
+pkgdesc='Wrapper library for evdev devices'
+url='https://www.freedesktop.org/wiki/Software/libevdev/'
+arch='x86_64'
+license='MIT'
+depends='lovelibc'
+makedepends='meson ninja python'
+source='https://www.freedesktop.org/software/libevdev/libevdev-1.14.0.tar.xz'
+sha256sums='5a0966c7110648665983848bad696c7acba614a2160d2865d535397101007332'
+
+build() {
+	cd "libevdev-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dtests=disabled -Ddocumentation=disabled || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libevdev-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

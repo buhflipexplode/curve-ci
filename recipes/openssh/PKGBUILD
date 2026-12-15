@@ -1,0 +1,32 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=openssh
+pkgver=10.6p2
+pkgrel=1
+pkgdesc='Premier connectivity tool for remote login with the SSH protocol'
+url='https://www.openssh.com/'
+arch='x86_64'
+license='SSH-OpenSSH AND BSD-2-Clause AND BSD-3-Clause AND MIT'
+depends='lovelibc openssl zlib'
+backup='etc/ssh/ssh_config etc/ssh/sshd_config'
+source='
+	https://cdn.openbsd.org/pub/OpenBSD/OpenSSH/portable/openssh-10.6p2.tar.gz
+	sv-sshd-run
+'
+sha256sums='
+	9ae44872090cf2f06b3cf9ff147e7f16f309671340763ed2f99248398ae29d5b
+	ec17fa49ef209a827c808bc02a9ba57453111245bb284b97ffd8c82c15fbb0bd
+'
+
+build() {
+	cd "openssh-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr 			--sbindir=/usr/sbin 			--sysconfdir=/etc/ssh 			--libexecdir=/usr/lib/ssh 			--datadir=/usr/share/openssh 			--with-privsep-path=/var/empty 			--with-privsep-user=nobody 			--with-pid-dir=/run 			--with-md5-passwords 			--without-pam 			--with-ssl-engine=no || return 1
+	make -j"$(nproc)"
+}
+
+package() {
+	cd "openssh-$pkgver" || return 1
+	make DESTDIR="$pkgdir" install-nokeys || return 1
+	install -dm755 "$pkgdir/var/empty"
+	install -Dm755 "$srcdir/sv-sshd-run" "$pkgdir/etc/sv/sshd/run"
+	install -Dm644 LICENCE "$pkgdir/usr/share/licenses/$pkgname/LICENCE"
+}

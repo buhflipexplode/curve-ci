@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=pixman
+pkgver=0.46.4
+pkgrel=1
+pkgdesc='Pixel manipulation library for X and Cairo/Wayland'
+url='https://pixman.org/'
+arch='x86_64'
+license='MIT'
+depends='lovelibc'
+makedepends='meson ninja'
+source='https://cairographics.org/releases/pixman-0.46.4.tar.gz'
+sha256sums='d09c44ebc3bd5bee7021c79f922fe8fb2fb57f7320f55e97ff9914d2346a591c'
+
+build() {
+	cd "pixman-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dtests=disabled -Ddemos=disabled -Dgtk=disabled -Dlibpng=disabled || return 1
+	ninja -C build
+}
+
+package() {
+	cd "pixman-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

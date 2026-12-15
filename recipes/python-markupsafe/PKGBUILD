@@ -1,0 +1,22 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=python-markupsafe
+pkgver=3.0.4
+pkgrel=1
+pkgdesc='Safely add untrusted strings to HTML/XML markup (pure Python)'
+url='https://palletsprojects.com/p/markupsafe/'
+arch='any'
+license='BSD-3-Clause'
+depends='python'
+source='https://github.com/pallets/markupsafe/releases/download/3.0.4/markupsafe-3.0.4.tar.gz'
+sha256sums='2e9ad7dd851bf45fab9f75cbff4cb493fee9979e8d8c7c9c3ee119022518edd6'
+
+package() {
+	cd "markupsafe-$pkgver" || return 1
+	_site="$pkgdir/usr/lib/python3.13/site-packages"
+	install -dm755 "$_site"
+	cp -a src/markupsafe "$_site/markupsafe"
+	rm -f "$_site"/markupsafe/*.c "$_site"/markupsafe/*.pyi
+	find "$_site" -name '__pycache__' -exec rm -rf {} + 2>/dev/null || true
+	python3 -m compileall -q --invalidation-mode=checked-hash -f -d /usr/lib/python3.13/site-packages "$_site/markupsafe"
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+}

@@ -1,0 +1,7 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+exec 2>&1
+mkdir -p /var/empty /run
+chmod 755 /var/empty
+[ -f /etc/ssh/ssh_host_ed25519_key ] || /usr/bin/ssh-keygen -A
+exec /usr/sbin/sshd -D -e

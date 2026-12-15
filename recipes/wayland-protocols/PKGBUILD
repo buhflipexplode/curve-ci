@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=wayland-protocols
+pkgver=1.50
+pkgrel=1
+pkgdesc='Specifications of extended Wayland protocols'
+url='https://wayland.freedesktop.org/'
+arch='any'
+license='MIT'
+makedepends='meson ninja'
+source='https://gitlab.freedesktop.org/-/project/2891/uploads/b09ec29f7a671bffbfa8896065864a04/wayland-protocols-1.50.tar.xz'
+sha256sums='4460c20cfcf68b994a5ee206ed15fc19ad312f16c96075186e83b0e3f4aa48a5'
+
+build() {
+	cd "wayland-protocols-$pkgver" || return 1
+	meson setup build --prefix=/usr --buildtype=plain -Dtests=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "wayland-protocols-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

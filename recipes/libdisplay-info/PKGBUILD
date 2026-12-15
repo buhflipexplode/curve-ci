@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libdisplay-info
+pkgver=0.2.0
+pkgrel=1
+pkgdesc='EDID and DisplayID library'
+url='https://gitlab.freedesktop.org/emersion/libdisplay-info'
+arch='x86_64'
+license='MIT'
+depends='lovelibc'
+makedepends='meson ninja python'
+source='
+	https://gitlab.freedesktop.org/emersion/libdisplay-info/uploads/e392a65bf1e7e631def7bfa513f33e49/libdisplay-info-0.2.0.tar.xz
+	pnp.ids
+'
+sha256sums='
+	5a2f002a16f42dd3540c8846f80a90b8f4bdcd067a94b9d2087bc2feae974176
+	1208f79827f8ed487f238a485eb3845cb76d64a96ba301424e7c4b1bf9fa9306
+'
+
+build() {
+	cd "libdisplay-info-$pkgver" || return 1
+	mkdir -p "$srcdir/stub-hwdata"
+	cp "$srcdir/pnp.ids" "$srcdir/stub-hwdata/pnp.ids"
+	cat >"$srcdir/stub-hwdata/hwdata.pc" <<EOF
+prefix=/usr
+pkgdatadir=$srcdir/stub-hwdata
+Name: hwdata
+Description: Minimal PNP vendor ID table
+Version: 0.1
+EOF
+	PKG_CONFIG_PATH="$srcdir/stub-hwdata" 	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libdisplay-info-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

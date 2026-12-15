@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=pcre2
+pkgver=10.50
+pkgrel=1
+pkgdesc='Perl Compatible Regular Expressions library (version 2)'
+url='https://github.com/PCRE2Project/pcre2'
+arch='x86_64'
+license='BSD-3-Clause'
+depends='lovelibc zlib bzip2'
+makedepends='cmake ninja pkgconf'
+source='https://github.com/PCRE2Project/pcre2/releases/download/pcre2-10.50/pcre2-10.50.tar.bz2'
+sha256sums='7fab184d17d8f24f52deb4eb3782af7484541913cbc75295c5d292b1cf9e1a1d'
+
+build() {
+	cd "pcre2-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		cmake -B build -G Ninja 			-DCMAKE_INSTALL_PREFIX=/usr 			-DCMAKE_INSTALL_LIBDIR=lib 			-DCMAKE_BUILD_TYPE=None 			-DBUILD_SHARED_LIBS=ON 			-DBUILD_STATIC_LIBS=OFF 			-DPCRE2_BUILD_PCRE2_8=ON 			-DPCRE2_BUILD_PCRE2_16=ON 			-DPCRE2_BUILD_PCRE2_32=ON 			-DPCRE2_SUPPORT_JIT=ON 			-DPCRE2_BUILD_TESTS=OFF || return 1
+	ninja -C build
+}
+
+package() {
+	cd "pcre2-$pkgver" || return 1
+	DESTDIR="$pkgdir" ninja -C build install || return 1
+	install -Dm644 LICENCE.md "$pkgdir/usr/share/licenses/$pkgname/LICENCE.md"
+}

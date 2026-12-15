@@ -1,0 +1,37 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=opendoas
+pkgver=6.8.2
+pkgrel=1
+pkgdesc='Portable fork of the OpenBSD doas privilege escalation utility'
+url='https://github.com/Duncaen/OpenDoas'
+arch='x86_64'
+license='ISC'
+depends='lovelibc'
+makedepends='byacc'
+source='https://github.com/Duncaen/OpenDoas/releases/download/v6.8.2/opendoas-6.8.2.tar.gz'
+sha256sums='28dca29adec5f4336465812d9e2243f599e62a78903de71c24f0cd6fe667edac'
+
+build() {
+	cd "opendoas-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr --sysconfdir=/etc --without-pam --with-timestamp || return 1
+	yacc -b parse parse.y || return 1
+	mv parse.tab.c parse.c
+	_os_cflags=$(awk -F'\+=' '/^OS_CFLAGS/{gsub(/^[ \t]+/,"",$2); printf "%s ", $2}' config.mk)
+	_extra_srcs=$(awk -F'\+=' '/^SRCS/{gsub(/^[ \t]+/,"",$2); printf "%s ", $2}' config.mk)
+	_ldlibs=$(awk -F'\+=' '/^LDLIBS/{gsub(/^[ \t]+/,"",$2); printf "%s ", $2}' config.mk)
+	_objs=""
+	for _s in parse.c doas.c env.c $_extra_srcs; do
+		_o="${_s%.c}.o"
+		cc -I. -Ilibopenbsd ${CFLAGS:--O2} -ffile-prefix-map="$srcdir=." $_os_cflags -c "$_s" -o "$_o" || return 1
+		_objs="$_objs $_o"
+	done
+	cc ${CFLAGS:--O2} -ffile-prefix-map="$srcdir=." -o doas $_objs $_ldlibs
+}
+
+package() {
+	cd "opendoas-$pkgver" || return 1
+	install -Dm4755 doas "$pkgdir/usr/bin/doas"
+	install -Dm644 doas.1 "$pkgdir/usr/share/man/man1/doas.1"
+	install -Dm644 doas.conf.5 "$pkgdir/usr/share/man/man5/doas.conf.5"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

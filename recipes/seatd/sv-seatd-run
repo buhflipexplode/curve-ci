@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+exec 2>&1
+mkdir -p /run
+rm -f /run/seatd.sock
+exec /usr/bin/seatd -g video

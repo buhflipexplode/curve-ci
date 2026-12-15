@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=dhcpcd
+pkgver=10.5.3
+pkgrel=1
+pkgdesc='RFC2131 compliant DHCP/DHCPv6 client'
+url='https://roy.marples.name/projects/dhcpcd/'
+arch='x86_64'
+license='BSD-2-Clause'
+depends='lovelibc'
+backup='etc/dhcpcd.conf'
+source='
+	https://github.com/NetworkConfiguration/dhcpcd/releases/download/v10.5.3/dhcpcd-10.5.3.tar.xz
+	sv-dhcpcd-run
+'
+sha256sums='
+	d6ed68a8ab4abe8759c5ec35545d2b3e4abbb9bf3c184d2c7a88eb4cac887fe1
+	52514b6539913136445789e38644030b198501f0eb724ec5e396f9d2f10ca6d6
+'
+
+build() {
+	cd "dhcpcd-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr --sbindir=/usr/sbin --sysconfdir=/etc 			--libexecdir=/usr/lib/dhcpcd --dbdir=/var/db/dhcpcd 			--rundir=/run/dhcpcd --without-udev --disable-privsep || return 1
+	make -j"$(nproc)"
+}
+
+package() {
+	cd "dhcpcd-$pkgver" || return 1
+	make DESTDIR="$pkgdir" install || return 1
+	install -Dm755 "$srcdir/sv-dhcpcd-run" "$pkgdir/etc/sv/dhcpcd/run"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

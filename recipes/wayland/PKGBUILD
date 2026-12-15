@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=wayland
+pkgver=1.26.0
+pkgrel=1
+pkgdesc='Core Wayland display server protocol library and scanner'
+url='https://wayland.freedesktop.org/'
+arch='x86_64'
+license='MIT'
+depends='lovelibc expat libffi'
+makedepends='meson ninja pkgconf'
+source='https://gitlab.freedesktop.org/-/project/121/uploads/5f5d2e19a230e8b8250d9a7c2f280846/wayland-1.26.0.tar.xz'
+sha256sums='64176eaa46e4969903e286f8e5ef8331affc17fdf03ac9b58381d2b23162b7a3'
+
+build() {
+	cd "wayland-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Ddocumentation=false -Ddtd_validation=false -Dtests=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "wayland-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

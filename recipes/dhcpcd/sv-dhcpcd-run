@@ -1,0 +1,5 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+exec 2>&1
+mkdir -p /run/dhcpcd /var/db/dhcpcd
+exec /usr/sbin/dhcpcd -B -M

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libpng
+pkgver=1.6.59
+pkgrel=1
+pkgdesc='Official PNG reference library'
+url='http://www.libpng.org/pub/png/libpng.html'
+arch='x86_64'
+license='Libpng'
+depends='lovelibc zlib'
+makedepends='cmake ninja'
+source="libpng-$pkgver.tar.gz::https://github.com/pnggroup/libpng/archive/refs/tags/v1.6.59.tar.gz"
+sha256sums='2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5'
+
+build() {
+	cd "libpng-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		cmake -B build -G Ninja 			-DCMAKE_INSTALL_PREFIX=/usr 			-DCMAKE_INSTALL_LIBDIR=lib 			-DCMAKE_BUILD_TYPE=None 			-DPNG_SHARED=ON 			-DPNG_STATIC=OFF 			-DPNG_TESTS=OFF || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libpng-$pkgver" || return 1
+	DESTDIR="$pkgdir" ninja -C build install || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

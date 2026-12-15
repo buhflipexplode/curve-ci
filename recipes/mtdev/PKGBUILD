@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=mtdev
+pkgver=1.1.7
+pkgrel=1
+pkgdesc='Multitouch protocol translation library'
+url='https://bitmath.org/code/mtdev/'
+arch='x86_64'
+license='MIT'
+depends='lovelibc'
+source='https://bitmath.org/code/mtdev/mtdev-1.1.7.tar.bz2'
+sha256sums='a107adad2101fecac54ac7f9f0e0a0dd155d954193da55c2340c97f2ff1d814e'
+
+build() {
+	cd "mtdev-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr --disable-static || return 1
+	make -j"$(nproc)"
+}
+
+package() {
+	cd "mtdev-$pkgver" || return 1
+	make DESTDIR="$pkgdir" install || return 1
+	rm -f "$pkgdir"/usr/lib/*.la
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

@@ -1,0 +1,26 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libglvnd
+pkgver=1.7.1
+pkgrel=1
+pkgdesc='GL Vendor-Neutral Dispatch library (EGL and OpenGL ES)'
+url='https://gitlab.freedesktop.org/glvnd/libglvnd'
+arch='x86_64'
+license='MIT'
+depends='lovelibc'
+makedepends='meson ninja python'
+source='https://gitlab.freedesktop.org/glvnd/libglvnd/-/archive/v1.7.1/libglvnd-v1.7.1.tar.gz'
+sha256sums='35e2829c5ade9191a27b11eb152c61ea7886fbb7b6ea76e46a88dd9dcc32b34a'
+
+build() {
+	cd "libglvnd-v$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dx11=disabled 			-Dglx=disabled 			-Degl=true 			-Dgles1=true 			-Dgles2=true 			-Dhgl=false 			-Dheaders=true 			-Dtls=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libglvnd-v$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -dm755 "$pkgdir/usr/share/licenses/$pkgname"
+	sed -n '1,23p' meson_options.txt > "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 src/util/cJSON/LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE.cJSON"
+}

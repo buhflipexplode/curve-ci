@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libevent
+pkgver=2.1.13
+pkgrel=1
+pkgdesc='Event notification library'
+url='https://libevent.org/'
+arch='x86_64'
+license='BSD-3-Clause'
+depends='lovelibc openssl'
+makedepends='cmake ninja pkgconf'
+source='https://github.com/libevent/libevent/releases/download/release-2.1.13-stable/libevent-2.1.13-stable.tar.gz'
+sha256sums='f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c'
+
+build() {
+	cd "libevent-$pkgver-stable" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		cmake -B build -G Ninja 			-DCMAKE_INSTALL_PREFIX=/usr 			-DCMAKE_INSTALL_LIBDIR=lib 			-DCMAKE_BUILD_TYPE=None 			-DEVENT__LIBRARY_TYPE=SHARED 			-DEVENT__DISABLE_TESTS=ON 			-DEVENT__DISABLE_SAMPLES=ON 			-DEVENT__DISABLE_BENCHMARK=ON 			-DEVENT__DISABLE_REGRESS=ON 			-DEVENT__DOXYGEN=OFF || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libevent-$pkgver-stable" || return 1
+	DESTDIR="$pkgdir" ninja -C build install || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

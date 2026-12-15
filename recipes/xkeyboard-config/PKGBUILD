@@ -1,0 +1,23 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=xkeyboard-config
+pkgver=2.48
+pkgrel=1
+pkgdesc='X keyboard configuration database'
+url='https://gitlab.freedesktop.org/xkeyboard-config/xkeyboard-config'
+arch='any'
+license='MIT'
+makedepends='meson ninja python'
+source='https://www.x.org/releases/individual/data/xkeyboard-config/xkeyboard-config-2.48.tar.xz'
+sha256sums='b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5'
+
+build() {
+	cd "xkeyboard-config-$pkgver" || return 1
+	meson setup build --prefix=/usr --buildtype=plain -Dxorg-rules-symlinks=true -Dnls=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "xkeyboard-config-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
