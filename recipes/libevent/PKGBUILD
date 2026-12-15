@@ -13,7 +13,18 @@ sha256sums='f7e9383b8c0baa81b687e5b5eecc01beefaf1b19b64151d95ed61647fe7a315c'
 
 build() {
 	cd "libevent-$pkgver-stable" || return 1
-	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		cmake -B build -G Ninja 			-DCMAKE_INSTALL_PREFIX=/usr 			-DCMAKE_INSTALL_LIBDIR=lib 			-DCMAKE_BUILD_TYPE=None 			-DEVENT__LIBRARY_TYPE=SHARED 			-DEVENT__DISABLE_TESTS=ON 			-DEVENT__DISABLE_SAMPLES=ON 			-DEVENT__DISABLE_BENCHMARK=ON 			-DEVENT__DISABLE_REGRESS=ON 			-DEVENT__DOXYGEN=OFF || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+		cmake -B build -G Ninja \
+			-DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+			-DCMAKE_INSTALL_PREFIX=/usr \
+			-DCMAKE_INSTALL_LIBDIR=lib \
+			-DCMAKE_BUILD_TYPE=None \
+			-DEVENT__LIBRARY_TYPE=SHARED \
+			-DEVENT__DISABLE_TESTS=ON \
+			-DEVENT__DISABLE_SAMPLES=ON \
+			-DEVENT__DISABLE_BENCHMARK=ON \
+			-DEVENT__DISABLE_REGRESS=ON \
+			-DEVENT__DOXYGEN=OFF || return 1
 	ninja -C build
 }
 

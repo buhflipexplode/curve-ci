@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=egl-wayland
+pkgver=1.1.24
+pkgrel=1
+pkgdesc='EGLStream-based Wayland external platform library'
+url='https://github.com/NVIDIA/egl-wayland'
+arch='x86_64'
+license='MIT'
+depends='lovelibc wayland libdrm libglvnd'
+makedepends='meson ninja pkgconf wayland-protocols eglexternalplatform'
+source="egl-wayland-$pkgver.tar.gz::https://github.com/NVIDIA/egl-wayland/archive/refs/tags/1.1.24.tar.gz"
+sha256sums='4297ebcbe1476347519971c41be648e748aee0e2fdbff4a84bd3b52ef665dcab'
+
+build() {
+	cd "egl-wayland-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain || return 1
+	ninja -C build
+}
+
+package() {
+	cd "egl-wayland-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

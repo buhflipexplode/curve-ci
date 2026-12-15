@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=tmux
+pkgver=3.8a
+pkgrel=1
+pkgdesc='Terminal multiplexer'
+url='https://github.com/tmux/tmux'
+arch='x86_64'
+license='ISC'
+depends='lovelibc libevent ncurses'
+makedepends='byacc pkgconf'
+source='https://github.com/tmux/tmux/releases/download/3.8a/tmux-3.8a.tar.gz'
+sha256sums='fabf29af2d69e2760f3d07aed912f281907290a25ec4459e31e4b8cff154d0c9'
+
+build() {
+	cd "tmux-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr || return 1
+	make -j"$(nproc)"
+}
+
+package() {
+	cd "tmux-$pkgver" || return 1
+	make DESTDIR="$pkgdir" install || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

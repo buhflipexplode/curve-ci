@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=libinput
+pkgver=1.32.0
+pkgrel=1
+pkgdesc='Input device management and event handling library'
+url='https://wayland.freedesktop.org/libinput/doc/latest/'
+arch='x86_64'
+license='MIT'
+depends='lovelibc plugd mtdev libevdev'
+makedepends='meson ninja pkgconf python'
+source='https://gitlab.freedesktop.org/libinput/libinput/-/archive/1.32.0/libinput-1.32.0.tar.gz'
+sha256sums='7dd6c1ca964c86eb6810ccd6639cda634e68bdca43bf3afec39e94e942fac8d4'
+
+build() {
+	cd "libinput-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dlibwacom=false 			-Ddebug-gui=false 			-Dtests=false 			-Ddocumentation=false 			-Dlua-plugins=disabled 			-Dzshcompletiondir=no || return 1
+	ninja -C build
+}
+
+package() {
+	cd "libinput-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

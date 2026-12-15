@@ -59,7 +59,7 @@ CONF
     fi
 
     echo "=== [pass=$pass] repoc-build ==="
-    repoc-build -D "$rdir" -d -f \
+    repoc-build -D "$rdir" -b /var/lib/repoc -d -f \
         --config "/tmp/repoc-$pass.conf" \
         --policy /usr/share/repoc/license-policy.conf
 

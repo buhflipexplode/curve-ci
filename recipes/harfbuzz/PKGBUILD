@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=harfbuzz
+pkgver=15.2.0
+pkgrel=1
+pkgdesc='OpenType text shaping engine'
+url='https://harfbuzz.github.io/'
+arch='x86_64'
+license='MIT'
+depends='lovelibc libc++ freetype'
+makedepends='meson ninja pkgconf'
+source='https://github.com/harfbuzz/harfbuzz/releases/download/15.2.0/harfbuzz-15.2.0.tar.xz'
+sha256sums='e2ec49090744383cdbe7df808c1cedaafba06a97be8dc4211fe546ba585f12cb'
+
+build() {
+	cd "harfbuzz-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 	CXXFLAGS="${CXXFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dfreetype=enabled 			-Dglib=disabled 			-Dgobject=disabled 			-Dcairo=disabled 			-Dchafa=disabled 			-Dicu=disabled 			-Dgraphite2=disabled 			-Dintrospection=disabled 			-Ddocs=disabled 			-Dtests=disabled 			-Dutilities=disabled 			-Dgpu_demo=disabled 			-Dwith_libstdcxx=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "harfbuzz-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

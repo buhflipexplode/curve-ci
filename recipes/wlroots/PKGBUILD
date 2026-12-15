@@ -1,0 +1,39 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=wlroots
+pkgver=0.18.3
+pkgrel=1
+pkgdesc='Modular Wayland compositor library (0.18 series)'
+url='https://gitlab.freedesktop.org/wlroots/wlroots'
+arch='x86_64'
+license='MIT'
+depends='lovelibc wayland mesa libdrm libinput pixman libxkbcommon seatd libdisplay-info'
+makedepends='meson ninja pkgconf wayland-protocols'
+source='
+	https://gitlab.freedesktop.org/-/project/12103/uploads/1f339e4dc526c808e1dcd245141f4f33/wlroots-0.18.3.tar.gz
+	pnp.ids
+'
+sha256sums='
+	164a7c8bf9f8ae2c1fb00e7bddb6f08cad7e81b3eb35577b48483b1ac265a087
+	1208f79827f8ed487f238a485eb3845cb76d64a96ba301424e7c4b1bf9fa9306
+'
+
+build() {
+	cd "wlroots-$pkgver" || return 1
+	mkdir -p "$srcdir/stub-hwdata"
+	cp "$srcdir/pnp.ids" "$srcdir/stub-hwdata/pnp.ids"
+	cat >"$srcdir/stub-hwdata/hwdata.pc" <<EOF
+prefix=/usr
+pkgdatadir=$srcdir/stub-hwdata
+Name: hwdata
+Description: Minimal PNP vendor ID table
+Version: 0.1
+EOF
+	PKG_CONFIG_PATH="$srcdir/stub-hwdata" 	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dxwayland=disabled 			-Dbackends=drm,libinput 			-Drenderers=gles2 			-Dallocators=gbm 			-Dsession=enabled 			-Dlibliftoff=disabled 			-Dcolor-management=disabled 			-Dexamples=false || return 1
+	ninja -C build
+}
+
+package() {
+	cd "wlroots-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -6,7 +6,7 @@ pkgdesc='RFC2131 compliant DHCP/DHCPv6 client'
 url='https://roy.marples.name/projects/dhcpcd/'
 arch='x86_64'
 license='BSD-2-Clause'
-depends='lovelibc'
+depends='lovelibc openssl'
 backup='etc/dhcpcd.conf'
 source='
 	https://github.com/NetworkConfiguration/dhcpcd/releases/download/v10.5.3/dhcpcd-10.5.3.tar.xz

@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=vulkan-loader
+pkgver=1.4.363.0
+pkgrel=1
+pkgdesc='Vulkan Installable Client Driver (ICD) Loader'
+url='https://github.com/KhronosGroup/Vulkan-Loader'
+arch='x86_64'
+license='Apache-2.0'
+depends='lovelibc'
+makedepends='cmake ninja pkgconf vulkan-headers wayland'
+source="vulkan-loader-$pkgver.tar.gz::https://github.com/KhronosGroup/Vulkan-Loader/archive/refs/tags/vulkan-sdk-1.4.363.0.tar.gz"
+sha256sums='941eff558fc74f248745fb7df367640cf89a8457f216dae498a74ae14b6ba6f7'
+
+build() {
+	cd "Vulkan-Loader-vulkan-sdk-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		cmake -B build -G Ninja 			-DCMAKE_INSTALL_PREFIX=/usr 			-DCMAKE_INSTALL_LIBDIR=lib 			-DCMAKE_INSTALL_SYSCONFDIR=/etc 			-DCMAKE_BUILD_TYPE=None 			-DBUILD_WSI_XCB_SUPPORT=OFF 			-DBUILD_WSI_XLIB_SUPPORT=OFF 			-DBUILD_WSI_XLIB_XRANDR_SUPPORT=OFF 			-DBUILD_WSI_WAYLAND_SUPPORT=ON 			-DBUILD_WSI_DIRECTFB_SUPPORT=OFF 			-DBUILD_TESTS=OFF 			-DBUILD_WERROR=OFF || return 1
+	ninja -C build
+}
+
+package() {
+	cd "Vulkan-Loader-vulkan-sdk-$pkgver" || return 1
+	DESTDIR="$pkgdir" ninja -C build install || return 1
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+}

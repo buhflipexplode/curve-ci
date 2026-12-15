@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=fcft
+pkgver=3.3.3
+pkgrel=1
+pkgdesc='Simple library for font loading and glyph rasterization'
+url='https://codeberg.org/dnkl/fcft'
+arch='x86_64'
+license='MIT'
+depends='lovelibc pixman freetype harfbuzz fontconfig utf8proc'
+makedepends='meson ninja pkgconf tllist'
+source="fcft-$pkgver.tar.gz::https://codeberg.org/dnkl/fcft/archive/3.3.3.tar.gz"
+sha256sums='b0c0f4a599f43723736c8565b8b84337c4195077f07f1bb8bb3252bb13a2306a'
+
+build() {
+	cd fcft || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Ddocs=disabled 			-Dexamples=false 			-Dgrapheme-shaping=enabled 			-Drun-shaping=enabled 			-Dsvg-backend=nanosvg || return 1
+	ninja -C build
+}
+
+package() {
+	cd fcft || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

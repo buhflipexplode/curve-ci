@@ -16,9 +16,9 @@ build() {
 	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr --sysconfdir=/etc --without-pam --with-timestamp || return 1
 	yacc -b parse parse.y || return 1
 	mv parse.tab.c parse.c
-	_os_cflags=$(awk -F'\+=' '/^OS_CFLAGS/{gsub(/^[ \t]+/,"",$2); printf "%s ", $2}' config.mk)
-	_extra_srcs=$(awk -F'\+=' '/^SRCS/{gsub(/^[ \t]+/,"",$2); printf "%s ", $2}' config.mk)
-	_ldlibs=$(awk -F'\+=' '/^LDLIBS/{gsub(/^[ \t]+/,"",$2); printf "%s ", $2}' config.mk)
+	_os_cflags=$(awk '/^OS_CFLAGS/{sub(/^[^=]*=[ \t]*/,""); printf "%s ", $0}' config.mk)
+	_extra_srcs=$(awk '/^SRCS/{sub(/^[^=]*=[ \t]*/,""); printf "%s ", $0}' config.mk)
+	_ldlibs=$(awk '/^LDLIBS/{sub(/^[^=]*=[ \t]*/,""); printf "%s ", $0}' config.mk)
 	_objs=""
 	for _s in parse.c doas.c env.c $_extra_srcs; do
 		_o="${_s%.c}.o"

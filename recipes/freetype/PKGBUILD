@@ -1,0 +1,25 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=freetype
+pkgver=2.15.0
+pkgrel=1
+pkgdesc='Font rasterization library'
+url='https://www.freetype.org/'
+arch='x86_64'
+license='FTL'
+depends='lovelibc zlib bzip2 libpng'
+makedepends='meson ninja pkgconf'
+source='https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz'
+sha256sums='93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5'
+
+build() {
+	cd "freetype-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --buildtype=plain 			-Dbrotli=disabled 			-Dbzip2=enabled 			-Dharfbuzz=disabled 			-Dpng=enabled 			-Dzlib=system 			-Dtests=disabled || return 1
+	ninja -C build
+}
+
+package() {
+	cd "freetype-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 LICENSE.TXT "$pkgdir/usr/share/licenses/$pkgname/LICENSE.TXT"
+	install -Dm644 docs/FTL.TXT "$pkgdir/usr/share/licenses/$pkgname/FTL.TXT"
+}

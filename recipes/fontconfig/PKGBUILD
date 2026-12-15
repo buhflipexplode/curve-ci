@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=fontconfig
+pkgver=2.18.4
+pkgrel=1
+pkgdesc='Library for configuring and customizing font access'
+url='https://www.freedesktop.org/wiki/Software/fontconfig/'
+arch='x86_64'
+license='HPND-sell-variant'
+depends='lovelibc expat freetype'
+makedepends='meson ninja pkgconf python'
+source='https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.4/fontconfig-2.18.4.tar.xz'
+sha256sums='95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3'
+
+build() {
+	cd "fontconfig-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		meson setup build --prefix=/usr --sysconfdir=/etc --localstatedir=/var --buildtype=plain 			-Ddoc=disabled 			-Dnls=disabled 			-Dtests=disabled 			-Dcache-build=disabled 			-Dxml-backend=expat || return 1
+	ninja -C build
+}
+
+package() {
+	cd "fontconfig-$pkgver" || return 1
+	DESTDIR="$pkgdir" meson install -C build || return 1
+	install -Dm644 COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}
