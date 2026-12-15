@@ -131,11 +131,17 @@ jobs:
           path: /tmp/extra-pkgs/repoc
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
-          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
-          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+          set -o pipefail
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs 2>&1 | tee /tmp/build.log
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out 2>&1 | tee -a /tmp/build.log
       - name: Unmount chroot
         if: always()
         run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-${{ matrix.pkg }}
+          path: /tmp/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.pkg }}
@@ -174,11 +180,17 @@ jobs:
           path: /tmp/extra-pkgs
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
-          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
-          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+          set -o pipefail
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs 2>&1 | tee /tmp/build.log
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out 2>&1 | tee -a /tmp/build.log
       - name: Unmount chroot
         if: always()
         run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-${{ matrix.pkg }}
+          path: /tmp/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.pkg }}
@@ -217,11 +229,17 @@ jobs:
           path: /tmp/extra-pkgs
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
-          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
-          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+          set -o pipefail
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs 2>&1 | tee /tmp/build.log
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out 2>&1 | tee -a /tmp/build.log
       - name: Unmount chroot
         if: always()
         run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-${{ matrix.pkg }}
+          path: /tmp/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.pkg }}
@@ -260,11 +278,17 @@ jobs:
           path: /tmp/extra-pkgs
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
-          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
-          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+          set -o pipefail
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs 2>&1 | tee /tmp/build.log
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out 2>&1 | tee -a /tmp/build.log
       - name: Unmount chroot
         if: always()
         run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-${{ matrix.pkg }}
+          path: /tmp/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.pkg }}
@@ -303,11 +327,17 @@ jobs:
           path: /tmp/extra-pkgs
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
-          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
-          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+          set -o pipefail
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs 2>&1 | tee /tmp/build.log
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out 2>&1 | tee -a /tmp/build.log
       - name: Unmount chroot
         if: always()
         run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-${{ matrix.pkg }}
+          path: /tmp/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.pkg }}
@@ -341,11 +371,17 @@ jobs:
           done
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
-          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
-          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+          set -o pipefail
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs 2>&1 | tee /tmp/build.log
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out 2>&1 | tee -a /tmp/build.log
       - name: Unmount chroot
         if: always()
         run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: log-${{ matrix.pkg }}
+          path: /tmp/build.log
       - uses: actions/upload-artifact@v4
         with:
           name: pkg-${{ matrix.pkg }}
