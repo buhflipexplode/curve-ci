@@ -1,0 +1,27 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=zip
+pkgver=3.0
+pkgrel=1
+pkgdesc='Info-ZIP compression and archive packaging utility'
+url='https://infozip.sourceforge.net/Zip.html'
+arch='x86_64'
+license='Info-ZIP'
+depends='lovelibc bzip2'
+source='https://downloads.sourceforge.net/infozip/zip30.tar.gz'
+sha256sums='f0e8bb1f9b7eb0b01285495a2699df3a4b766784c1765a8f1aeedf63c0806369'
+
+build() {
+	cd zip30 || return 1
+	make -f unix/Makefile generic \
+		CC=cc \
+		CPP='cc -E' \
+		LOCAL_ZIP="${CFLAGS:--O2} -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-incompatible-function-pointer-types -Wno-int-conversion -Wno-deprecated-non-prototype -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -ffile-prefix-map=$srcdir=."
+}
+
+package() {
+	cd zip30 || return 1
+	make -f unix/Makefile install \
+		prefix="$pkgdir/usr" \
+		MANDIR="$pkgdir/usr/share/man/man1"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

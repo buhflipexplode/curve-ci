@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=pigz
+pkgver=2.8
+pkgrel=1
+pkgdesc='Parallel implementation of gzip using multiple processors and cores'
+url='https://zlib.net/pigz/'
+arch='x86_64'
+license='Zlib AND Apache-2.0'
+depends='lovelibc zlib'
+source="pigz-$pkgver.tar.gz::https://github.com/madler/pigz/archive/refs/tags/v$pkgver.tar.gz"
+sha256sums='2f7f6a6986996d21cb8658535fff95f1c7107ddce22b5324f4b41890e2904706'
+
+build() {
+	cd "pigz-$pkgver" || return 1
+	make -j"$(nproc)" \
+		CC=cc \
+		CFLAGS="${CFLAGS:--O2} -Wall -Wextra -Wno-unknown-pragmas -ffile-prefix-map=$srcdir=." \
+		LDFLAGS="${LDFLAGS:-}"
+}
+
+package() {
+	cd "pigz-$pkgver" || return 1
+	install -Dm755 pigz "$pkgdir/usr/bin/pigz"
+	ln -sf pigz "$pkgdir/usr/bin/unpigz"
+	install -Dm644 pigz.1 "$pkgdir/usr/share/man/man1/pigz.1"
+	ln -sf pigz.1 "$pkgdir/usr/share/man/man1/unpigz.1"
+	install -Dm644 README "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+	install -Dm644 zopfli/COPYING "$pkgdir/usr/share/licenses/$pkgname/COPYING.zopfli"
+}

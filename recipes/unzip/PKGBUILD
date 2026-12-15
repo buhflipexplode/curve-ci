@@ -1,0 +1,36 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=unzip
+pkgver=6.0
+pkgrel=1
+pkgdesc='Info-ZIP archive extraction and listing utility'
+url='https://infozip.sourceforge.net/UnZip.html'
+arch='x86_64'
+license='Info-ZIP'
+depends='lovelibc'
+source='https://downloads.sourceforge.net/infozip/unzip60.tar.gz'
+sha256sums='036d96991646d0449ed0aa952e4fbe21b476ce994abc276e49d30e686708bd37'
+
+build() {
+	cd unzip60 || return 1
+	make -f unix/Makefile unzips \
+		CC=cc \
+		LD=cc \
+		HOST_VERSINFO='' \
+		CF="-I. -DUNIX -DLINUX -DHAVE_TERMIOS_H -DDIRENT -D_LARGEFILE64_SOURCE -D_FILE_OFFSET_BITS=64 -DUNICODE_SUPPORT -DUNICODE_WCHAR -DUTF8_MAYBE_NATIVE -DNO_LCHMOD -DNATIVE ${CFLAGS:--O2} -std=gnu89 -Wno-implicit-function-declaration -Wno-implicit-int -Wno-incompatible-function-pointer-types -Wno-int-conversion -Wno-deprecated-non-prototype -ffile-prefix-map=$srcdir=." \
+		LF2="${LDFLAGS:-}"
+}
+
+package() {
+	cd unzip60 || return 1
+	install -Dm755 unzip "$pkgdir/usr/bin/unzip"
+	install -Dm755 funzip "$pkgdir/usr/bin/funzip"
+	install -Dm755 unzipsfx "$pkgdir/usr/bin/unzipsfx"
+	install -Dm755 unix/zipgrep "$pkgdir/usr/bin/zipgrep"
+	ln -sf unzip "$pkgdir/usr/bin/zipinfo"
+	install -Dm644 man/unzip.1 "$pkgdir/usr/share/man/man1/unzip.1"
+	install -Dm644 man/funzip.1 "$pkgdir/usr/share/man/man1/funzip.1"
+	install -Dm644 man/unzipsfx.1 "$pkgdir/usr/share/man/man1/unzipsfx.1"
+	install -Dm644 man/zipgrep.1 "$pkgdir/usr/share/man/man1/zipgrep.1"
+	install -Dm644 man/zipinfo.1 "$pkgdir/usr/share/man/man1/zipinfo.1"
+	install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}

@@ -2,8 +2,8 @@
 # Curve core recipe for repoc (ADR 0029): the package builder and manager.
 pkgname=repoc
 pkgver=0.1.0
-pkgrel=6
-_rev=1e29349ca3382ce96496e638c312f6b32247fced
+pkgrel=7
+_rev=dbb322ccf0c228126637b705db17b1c4ffeb74fd
 pkgdesc='Package builder and manager for Curve Linux (pacman-style, C99)'
 url='https://github.com/buhflipexplode/repoc'
 arch='x86_64'
@@ -11,7 +11,7 @@ license='0BSD'
 depends='lovelibc libc.so=libc.so-64 libarchive.so=13-64 libcrypto.so=3-64 libzstd.so=1-64 libz.so=1-64 libcurl.so=4-64'
 backup='usr/share/repoc/license-policy.conf'
 source="repoc-$_rev.tar.gz::https://github.com/buhflipexplode/repoc/archive/$_rev.tar.gz"
-sha256sums='1398c70f7d33ceb89af0dd7ba2313678a5386ee261cbf0041005bbfd06478877'
+sha256sums='8eaa4899b6cd69cbe70f4b27d98dfed0f28ce6f4353981f2b4157c414b118795'
 
 build() {
 	cd "repoc-$_rev" || return 1

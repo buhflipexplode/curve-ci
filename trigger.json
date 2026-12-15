@@ -1,0 +1,6 @@
+{
+  "mode": "custom",
+  "run_repoc": true,
+  "packages": "pigz,brotli,snappy,zip,unzip",
+  "prior_run_id": ""
+}

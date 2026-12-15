@@ -345,8 +345,8 @@ jobs:
           if-no-files-found: error
 
   custom:
-    needs: plan
-    if: needs.plan.outputs.has_custom == 'true'
+    needs: [plan, repoc]
+    if: always() && needs.plan.outputs.has_custom == 'true' && (needs.repoc.result == 'success' || needs.repoc.result == 'skipped')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
@@ -369,6 +369,11 @@ jobs:
             [ -n "$rid" ] || continue
             gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
           done
+      - uses: actions/download-artifact@v4
+        if: needs.repoc.result == 'success'
+        with:
+          name: pkg-repoc
+          path: /tmp/extra-pkgs/repoc
       - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
         run: |
           set -o pipefail

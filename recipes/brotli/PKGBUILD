@@ -1,0 +1,29 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=brotli
+pkgver=1.2.1
+pkgrel=1
+pkgdesc='Generic-purpose lossless compression library and command-line tool'
+url='https://github.com/google/brotli'
+arch='x86_64'
+license='MIT'
+depends='lovelibc'
+makedepends='cmake samurai'
+source="brotli-$pkgver.tar.gz::https://github.com/google/brotli/archive/refs/tags/v$pkgver.tar.gz"
+sha256sums='98d35d11a78dc453aebb7d10c3748f3f73ff78c8267c0dc697b8631f67bf7e8f'
+
+build() {
+	cmake -S "brotli-$pkgver" -B build -G Ninja \
+		-DCMAKE_INSTALL_PREFIX=/usr \
+		-DCMAKE_INSTALL_LIBDIR=lib \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DBUILD_SHARED_LIBS=ON \
+		-DBROTLI_BUILD_TOOLS=ON \
+		-DBROTLI_DISABLE_TESTS=ON \
+		-DCMAKE_C_FLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=."
+	cmake --build build -j"$(nproc)"
+}
+
+package() {
+	DESTDIR="$pkgdir" cmake --install build
+	install -Dm644 "brotli-$pkgver/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
