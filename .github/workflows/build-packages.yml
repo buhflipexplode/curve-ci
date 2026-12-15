@@ -57,6 +57,7 @@ jobs:
       has_wave5: ${{ steps.plan.outputs.has_wave5 }}
       custom: ${{ steps.plan.outputs.custom }}
       has_custom: ${{ steps.plan.outputs.has_custom }}
+      prior_run_id: ${{ steps.plan.outputs.prior_run_id }}
       cache_key: ${{ steps.sums.outputs.key }}
     steps:
       - uses: actions/checkout@v4
@@ -71,6 +72,7 @@ jobs:
         env:
           INPUT_MODE: ${{ inputs.mode || 'all' }}
           INPUT_PACKAGES: ${{ inputs.packages || '' }}
+          INPUT_PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
         run: python3 scripts/plan.py
 
   repoc:
@@ -330,7 +332,7 @@ jobs:
       - name: Download prior run artifacts
         env:
           GH_TOKEN: ${{ github.token }}
-          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+          PRIOR_RUN_ID: ${{ needs.plan.outputs.prior_run_id || inputs.prior_run_id || '' }}
         run: |
           mkdir -p /tmp/extra-pkgs
           for rid in ${PRIOR_RUN_ID//,/ }; do

@@ -6,6 +6,14 @@ import sys
 
 mode = os.environ.get("INPUT_MODE", "all") or "all"
 custom_raw = os.environ.get("INPUT_PACKAGES", "").strip()
+prior_run_id = os.environ.get("INPUT_PRIOR_RUN_ID", "").strip()
+
+if not custom_raw and os.path.isfile("trigger.json"):
+    with open("trigger.json", "r", encoding="utf-8") as tf:
+        tr = json.load(tf)
+    mode = tr.get("mode", mode)
+    custom_raw = tr.get("packages", custom_raw)
+    prior_run_id = tr.get("prior_run_id", prior_run_id)
 
 with open("waves.json", "r", encoding="utf-8") as f:
     waves = json.load(f)
@@ -13,7 +21,7 @@ with open("waves.json", "r", encoding="utf-8") as f:
 def exists(pkg):
     return os.path.isfile(os.path.join("recipes", pkg, "PKGBUILD"))
 
-out = {}
+out = {"prior_run_id": prior_run_id}
 if mode == "custom":
     pkgs = [p.strip() for p in custom_raw.split(",") if p.strip() and exists(p.strip())]
     out["run_repoc"] = "false"
