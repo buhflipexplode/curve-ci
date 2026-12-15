@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: 0BSD
 pkgname=fontconfig
-pkgver=2.18.4
+pkgver=2.17.1
 pkgrel=1
 pkgdesc='Library for configuring and customizing font access'
 url='https://www.freedesktop.org/wiki/Software/fontconfig/'
@@ -9,11 +9,11 @@ license='HPND-sell-variant'
 depends='lovelibc expat freetype'
 makedepends='meson ninja pkgconf python'
 source='
-	https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.18.4/fontconfig-2.18.4.tar.xz
+	https://gitlab.freedesktop.org/api/v4/projects/890/packages/generic/fontconfig/2.17.1/fontconfig-2.17.1.tar.xz
 	fc-gperf.py
 '
 sha256sums='
-	95013637eff5f81d4871dd16cd098c273264c16d0f9f0b27cc43b81b2794bee3
+	9f5cae93f4fffc1fbc05ae99cdfc708cd60dfd6612ffc0512827025c026fa541
 	894662a30ae592f19b906ce33891e1094879d4e54b30b7b2a3f1abbfd16c93df
 '
 

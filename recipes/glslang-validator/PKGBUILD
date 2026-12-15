@@ -1,0 +1,35 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=glslang-validator
+pkgver=16.7.0
+pkgrel=1
+pkgdesc='Khronos GLSL/HLSL to SPIR-V reference compiler CLI (glslangValidator)'
+url='https://github.com/KhronosGroup/glslang'
+arch='x86_64'
+license='BSD-3-Clause AND BSD-2-Clause AND MIT AND Apache-2.0 AND Khronos'
+depends='lovelibc libc++ libunwind'
+makedepends='cmake ninja python'
+source="glslang-$pkgver.tar.gz::https://github.com/KhronosGroup/glslang/archive/refs/tags/$pkgver.tar.gz"
+sha256sums='68b6beb0d4575fdac61b0530a46a427993543124f751fd08954048b4bf6ec04e'
+
+build() {
+	cd "glslang-$pkgver" || return 1
+	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+	CXXFLAGS="${CXXFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
+		cmake -B build -G Ninja \
+			-DCMAKE_INSTALL_PREFIX=/usr \
+			-DCMAKE_BUILD_TYPE=Release \
+			-DBUILD_SHARED_LIBS=OFF \
+			-DBUILD_EXTERNAL=OFF \
+			-DENABLE_OPT=OFF \
+			-DGLSLANG_TESTS=OFF \
+			-DENABLE_SPIRV=ON \
+			-DENABLE_GLSLANG_BINARIES=ON || return 1
+	ninja -C build glslang-standalone
+}
+
+package() {
+	cd "glslang-$pkgver" || return 1
+	install -Dm755 build/StandAlone/glslang "$pkgdir/usr/bin/glslang"
+	ln -s glslang "$pkgdir/usr/bin/glslangValidator"
+	install -Dm644 LICENSE.txt "$pkgdir/usr/share/licenses/$pkgname/LICENSE.txt"
+}

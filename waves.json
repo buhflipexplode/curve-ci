@@ -33,7 +33,8 @@
     "libxkbcommon",
     "libinput",
     "freetype",
-    "vulkan-loader"
+    "vulkan-loader",
+    "glslang-validator"
   ],
   "wave3": [
     "harfbuzz",

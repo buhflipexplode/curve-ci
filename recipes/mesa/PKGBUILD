@@ -7,7 +7,7 @@ url='https://www.mesa3d.org/'
 arch='x86_64'
 license='MIT AND SGI-B-2.0 AND Khronos'
 depends='lovelibc libc++ libunwind llvm libdrm wayland libglvnd expat zlib zstd libelf'
-makedepends='meson ninja pkgconf python python-mako python-pyyaml python-packaging wayland-protocols flex byacc'
+makedepends='meson ninja pkgconf python python-mako python-pyyaml python-packaging wayland-protocols flex byacc glslang-validator'
 source='https://archive.mesa3d.org/mesa-25.3.6.tar.xz'
 sha256sums='59217efeac3b64e7ced958324b9db7494f1e0741aeb22d780276514cc1b8f206'
 
