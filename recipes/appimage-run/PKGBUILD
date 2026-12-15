@@ -1,0 +1,21 @@
+# SPDX-License-Identifier: 0BSD
+pkgname=appimage-run
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='AppImage launcher using libfuse.so.2 when present with extract-and-run fallback'
+url='https://huggingface.co/datasets/buhflipexplode/appimage-run'
+arch='any'
+license='0BSD'
+source='
+	appimage-run
+	COPYING
+'
+sha256sums='
+	e29ba35cfce120d2070ac01f1a615e942a39c316a280ba19b96c380847844e2d
+	d369317216d8cc8dafce1d7b0e74bbe334c0f709f3273026630d2c7bc950c601
+'
+
+package() {
+	install -Dm755 "$srcdir/appimage-run" "$pkgdir/usr/bin/appimage-run"
+	install -Dm644 "$srcdir/COPYING" "$pkgdir/usr/share/licenses/$pkgname/COPYING"
+}

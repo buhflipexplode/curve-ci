@@ -5,14 +5,22 @@ pkgrel=1
 pkgdesc='Microscopic GNU/Emacs-style public domain terminal text editor (OpenBSD portable)'
 url='https://github.com/ibara/mg'
 arch='x86_64'
-license='LicenseRef-Public-Domain'
+license='LicenseRef-Public-Domain AND 0BSD'
 depends='lovelibc ncurses'
-source='https://github.com/ibara/mg/releases/download/mg-7.3/mg-7.3.tar.gz'
-sha256sums='1fd52feed9a96b93ef16c28ec4ff6cb25af85542ec949867bffaddee203d1e95'
+source='
+	https://github.com/ibara/mg/releases/download/mg-7.3/mg-7.3.tar.gz
+	queue.h
+'
+sha256sums='
+	1fd52feed9a96b93ef16c28ec4ff6cb25af85542ec949867bffaddee203d1e95
+	fbba0d18cb8aebacffdbe1f467131d746a634dd089b970ae01c8251fa7510cd1
+'
 
 build() {
 	cd "mg-$pkgver" || return 1
-	CC=cc CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." 		./configure --prefix=/usr --mandir=/usr/share/man || return 1
+	mkdir -p "$srcdir/compat/sys"
+	cp -f "$srcdir/queue.h" "$srcdir/compat/sys/queue.h"
+	CC=cc CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=. -I$srcdir/compat" 		./configure --prefix=/usr --mandir=/usr/share/man || return 1
 	make -j"$(nproc)"
 }
 

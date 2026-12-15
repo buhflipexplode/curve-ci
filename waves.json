@@ -20,6 +20,7 @@
     "sudo",
     "xdg-utils",
     "mg",
+    "appimage-run",
     "wayland",
     "seatd",
     "libglvnd",
@@ -50,7 +51,8 @@
     "wlroots",
     "grim",
     "slurp",
-    "wlr-randr"
+    "wlr-randr",
+    "fastfetch"
   ],
   "wave5": [
     "foot",

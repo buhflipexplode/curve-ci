@@ -1,0 +1,83 @@
+#!/bin/sh
+# SPDX-License-Identifier: 0BSD
+# Curve Linux AppImage runner: uses FUSE (libfuse.so.2) when available,
+# and falls back cleanly to extract-and-run mode otherwise.
+set -eu
+
+usage() {
+	cat <<'EOF'
+Usage: appimage-run [--extract] <file.AppImage> [args...]
+
+Runs a Linux AppImage on Curve Linux. Uses native FUSE mounting when
+/dev/fuse and libfuse.so.2 are present, and automatically falls back
+to APPIMAGE_EXTRACT_AND_RUN=1 otherwise.
+EOF
+}
+
+force_extract=0
+while [ $# -gt 0 ]; do
+	case "$1" in
+		-h|--help)
+			usage
+			exit 0
+			;;
+		--extract|--extract-and-run)
+			force_extract=1
+			shift
+			;;
+		--)
+			shift
+			break
+			;;
+		-*)
+			printf 'appimage-run: unknown option: %s\n' "$1" >&2
+			usage >&2
+			exit 2
+			;;
+		*)
+			break
+			;;
+	esac
+done
+
+if [ $# -lt 1 ]; then
+	usage >&2
+	exit 2
+fi
+
+img="$1"
+shift
+
+case "$img" in
+	*/*) ;;
+	*) img="./$img" ;;
+esac
+
+if [ ! -f "$img" ]; then
+	printf 'appimage-run: file not found: %s\n' "$img" >&2
+	exit 1
+fi
+
+if [ ! -x "$img" ]; then
+	chmod +x "$img" 2>/dev/null || {
+		printf 'appimage-run: %s is not executable\n' "$img" >&2
+		exit 1
+	}
+fi
+
+has_fuse2=0
+if [ "$force_extract" -eq 0 ] && [ -r /dev/fuse ] && [ -w /dev/fuse ]; then
+	for _d in /usr/lib /usr/lib64 /lib /lib64; do
+		if [ -e "$_d/libfuse.so.2" ]; then
+			has_fuse2=1
+			break
+		fi
+	done
+fi
+
+if [ "$has_fuse2" -eq 1 ]; then
+	exec "$img" "$@"
+else
+	export APPIMAGE_EXTRACT_AND_RUN=1
+	exec "$img" "$@"
+fi

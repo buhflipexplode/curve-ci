@@ -26,11 +26,11 @@ static void fill_box(pixman_image_t *img, int x, int y, int w, int h, uint32_t c
 		return;
 	}
 	pixman_color_t pc = u32_to_pixman(color);
-	pixman_box16_t box = {
-		.x1 = (int16_t)x,
-		.y1 = (int16_t)y,
-		.x2 = (int16_t)(x + w),
-		.y2 = (int16_t)(y + h),
+	pixman_box32_t box = {
+		.x1 = (int32_t)x,
+		.y1 = (int32_t)y,
+		.x2 = (int32_t)(x + w),
+		.y2 = (int32_t)(y + h),
 	};
 	pixman_image_fill_boxes(PIXMAN_OP_SRC, img, &pc, 1, &box);
 }
