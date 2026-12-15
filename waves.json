@@ -1,0 +1,51 @@
+{
+  "wave1": [
+    "dhcpcd",
+    "opendoas",
+    "libevent",
+    "pcre2",
+    "sqlite",
+    "openssh",
+    "utf8proc",
+    "tllist",
+    "wayland-protocols",
+    "xkeyboard-config",
+    "vulkan-headers",
+    "libpciaccess",
+    "libevdev",
+    "mtdev",
+    "pixman",
+    "libpng",
+    "dejavu-fonts",
+    "wayland",
+    "seatd",
+    "libglvnd",
+    "eglexternalplatform",
+    "python-markupsafe",
+    "python-mako",
+    "python-pyyaml",
+    "python-packaging"
+  ],
+  "wave2": [
+    "tmux",
+    "libdrm",
+    "libxkbcommon",
+    "libinput",
+    "freetype",
+    "vulkan-loader"
+  ],
+  "wave3": [
+    "harfbuzz",
+    "fontconfig",
+    "egl-wayland",
+    "mesa"
+  ],
+  "wave4": [
+    "fcft",
+    "wlroots"
+  ],
+  "wave5": [
+    "foot",
+    "fuzzel"
+  ]
+}

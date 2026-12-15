@@ -1,0 +1,351 @@
+# SPDX-License-Identifier: 0BSD
+name: Build Curve Core Packages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'recipes/**'
+      - 'scripts/**'
+      - 'waves.json'
+      - '.github/workflows/build-packages.yml'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'Build mode (all, repoc, wave1..wave5, custom)'
+        required: false
+        default: 'all'
+        type: choice
+        options:
+          - all
+          - repoc
+          - wave1
+          - wave2
+          - wave3
+          - wave4
+          - wave5
+          - custom
+      packages:
+        description: 'Comma-separated packages (when mode=custom)'
+        required: false
+        default: ''
+        type: string
+      prior_run_id:
+        description: 'Optional prior workflow run ID to seed extra packages from'
+        required: false
+        default: ''
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      run_repoc: ${{ steps.plan.outputs.run_repoc }}
+      wave1: ${{ steps.plan.outputs.wave1 }}
+      has_wave1: ${{ steps.plan.outputs.has_wave1 }}
+      wave2: ${{ steps.plan.outputs.wave2 }}
+      has_wave2: ${{ steps.plan.outputs.has_wave2 }}
+      wave3: ${{ steps.plan.outputs.wave3 }}
+      has_wave3: ${{ steps.plan.outputs.has_wave3 }}
+      wave4: ${{ steps.plan.outputs.wave4 }}
+      has_wave4: ${{ steps.plan.outputs.has_wave4 }}
+      wave5: ${{ steps.plan.outputs.wave5 }}
+      has_wave5: ${{ steps.plan.outputs.has_wave5 }}
+      custom: ${{ steps.plan.outputs.custom }}
+      has_custom: ${{ steps.plan.outputs.has_custom }}
+      cache_key: ${{ steps.sums.outputs.key }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compute curve-bin cache key
+        id: sums
+        run: |
+          curl -fsSL --retry 5 "https://huggingface.co/datasets/buhflipexplode/curve-bin/resolve/main/packages/x86_64/SHA256SUMS" -o /tmp/SHA256SUMS
+          KEY=$(sha256sum /tmp/SHA256SUMS | awk '{print substr($1,1,16)}')
+          echo "key=curve-bin-${KEY}" >> "$GITHUB_OUTPUT"
+      - name: Plan waves
+        id: plan
+        env:
+          INPUT_MODE: ${{ inputs.mode || 'all' }}
+          INPUT_PACKAGES: ${{ inputs.packages || '' }}
+        run: python3 scripts/plan.py
+
+  repoc:
+    needs: plan
+    if: needs.plan.outputs.run_repoc == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Bootstrap Curve chroot and build repoc
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot recipes/repoc /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-repoc
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+
+  wave1:
+    needs: [plan, repoc]
+    if: always() && needs.plan.outputs.has_wave1 == 'true' && (needs.repoc.result == 'success' || needs.repoc.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: ${{ fromJSON(needs.plan.outputs.wave1) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Download seed artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+        run: |
+          mkdir -p /tmp/extra-pkgs
+          for rid in ${PRIOR_RUN_ID//,/ }; do
+            [ -n "$rid" ] || continue
+            gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
+          done
+      - uses: actions/download-artifact@v4
+        if: needs.repoc.result == 'success'
+        with:
+          name: pkg-repoc
+          path: /tmp/extra-pkgs/repoc
+      - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pkg }}
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+
+  wave2:
+    needs: [plan, repoc, wave1]
+    if: always() && needs.plan.outputs.has_wave2 == 'true' && (needs.repoc.result == 'success' || needs.repoc.result == 'skipped') && (needs.wave1.result == 'success' || needs.wave1.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: ${{ fromJSON(needs.plan.outputs.wave2) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Download prior artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+        run: |
+          mkdir -p /tmp/extra-pkgs
+          for rid in ${PRIOR_RUN_ID//,/ }; do
+            [ -n "$rid" ] || continue
+            gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
+          done
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: pkg-*
+          path: /tmp/extra-pkgs
+      - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pkg }}
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+
+  wave3:
+    needs: [plan, repoc, wave1, wave2]
+    if: always() && needs.plan.outputs.has_wave3 == 'true' && (needs.repoc.result == 'success' || needs.repoc.result == 'skipped') && (needs.wave1.result == 'success' || needs.wave1.result == 'skipped') && (needs.wave2.result == 'success' || needs.wave2.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: ${{ fromJSON(needs.plan.outputs.wave3) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Download prior artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+        run: |
+          mkdir -p /tmp/extra-pkgs
+          for rid in ${PRIOR_RUN_ID//,/ }; do
+            [ -n "$rid" ] || continue
+            gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
+          done
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: pkg-*
+          path: /tmp/extra-pkgs
+      - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pkg }}
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+
+  wave4:
+    needs: [plan, repoc, wave1, wave2, wave3]
+    if: always() && needs.plan.outputs.has_wave4 == 'true' && (needs.repoc.result == 'success' || needs.repoc.result == 'skipped') && (needs.wave1.result == 'success' || needs.wave1.result == 'skipped') && (needs.wave2.result == 'success' || needs.wave2.result == 'skipped') && (needs.wave3.result == 'success' || needs.wave3.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: ${{ fromJSON(needs.plan.outputs.wave4) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Download prior artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+        run: |
+          mkdir -p /tmp/extra-pkgs
+          for rid in ${PRIOR_RUN_ID//,/ }; do
+            [ -n "$rid" ] || continue
+            gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
+          done
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: pkg-*
+          path: /tmp/extra-pkgs
+      - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pkg }}
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+
+  wave5:
+    needs: [plan, repoc, wave1, wave2, wave3, wave4]
+    if: always() && needs.plan.outputs.has_wave5 == 'true' && (needs.repoc.result == 'success' || needs.repoc.result == 'skipped') && (needs.wave1.result == 'success' || needs.wave1.result == 'skipped') && (needs.wave2.result == 'success' || needs.wave2.result == 'skipped') && (needs.wave3.result == 'success' || needs.wave3.result == 'skipped') && (needs.wave4.result == 'success' || needs.wave4.result == 'skipped')
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: ${{ fromJSON(needs.plan.outputs.wave5) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Download prior artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+        run: |
+          mkdir -p /tmp/extra-pkgs
+          for rid in ${PRIOR_RUN_ID//,/ }; do
+            [ -n "$rid" ] || continue
+            gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
+          done
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          pattern: pkg-*
+          path: /tmp/extra-pkgs
+      - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pkg }}
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
+
+  custom:
+    needs: plan
+    if: needs.plan.outputs.has_custom == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: ${{ fromJSON(needs.plan.outputs.custom) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with:
+          path: /tmp/curve-pkg-cache
+          key: ${{ needs.plan.outputs.cache_key }}
+      - name: Download prior run artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRIOR_RUN_ID: ${{ inputs.prior_run_id || '' }}
+        run: |
+          mkdir -p /tmp/extra-pkgs
+          for rid in ${PRIOR_RUN_ID//,/ }; do
+            [ -n "$rid" ] || continue
+            gh run download "$rid" -D "/tmp/extra-pkgs/run-${rid}" || true
+          done
+      - name: Bootstrap Curve chroot and build ${{ matrix.pkg }}
+        run: |
+          sudo bash scripts/bootstrap-chroot.sh /tmp/curve-chroot /tmp/curve-pkg-cache /tmp/extra-pkgs
+          sudo bash scripts/build-pkg.sh /tmp/curve-chroot "recipes/${{ matrix.pkg }}" /tmp/out
+      - name: Unmount chroot
+        if: always()
+        run: sudo bash scripts/unmount-chroot.sh /tmp/curve-chroot || true
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pkg-${{ matrix.pkg }}
+          path: /tmp/out/*.pkg.tar.zst
+          if-no-files-found: error
