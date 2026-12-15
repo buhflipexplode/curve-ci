@@ -13,6 +13,10 @@ sha256sums='59217efeac3b64e7ced958324b9db7494f1e0741aeb22d780276514cc1b8f206'
 
 build() {
 	cd "mesa-$pkgver" || return 1
+	sed -i -e 's/^%define parse\.error verbose//' -e 's/^%define api\.pure/%pure-parser/' \
+		src/mesa/program/program_parse.y \
+		src/compiler/glsl/glcpp/glcpp-parse.y \
+		src/compiler/glsl/glsl_parser.yy || return 1
 	CFLAGS="${CFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
 	CXXFLAGS="${CXXFLAGS:--O2} -ffile-prefix-map=$srcdir=." \
 		meson setup build --prefix=/usr --buildtype=release \
