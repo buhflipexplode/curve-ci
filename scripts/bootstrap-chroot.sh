@@ -7,7 +7,7 @@ CHROOT="${1:?usage: bootstrap-chroot.sh <chroot-dir> <cache-dir> [extra-pkgs-dir
 CACHE_DIR="${2:?usage: bootstrap-chroot.sh <chroot-dir> <cache-dir> [extra-pkgs-dir]}"
 EXTRA_PKGS_DIR="${3:-}"
 
-BASE_URL="${CURVE_BIN_URL:-https://huggingface.co/datasets/buhflipexplode/curve-bin/resolve/main/packages/x86_64}"
+BASE_URL="${CURVE_BIN_URL:-https://huggingface.co/datasets/curvelinux/curve-bin/resolve/main/packages/x86_64}"
 SEED_DIR="${CHROOT}.seed"
 
 mkdir -p "$CACHE_DIR" "$CHROOT"

@@ -15,7 +15,7 @@ repository on Hugging Face.
 Each build job:
 
 1. Downloads and SHA-256 verifies the published Curve ``core`` packages from
-   ``https://huggingface.co/datasets/buhflipexplode/curve-bin/resolve/main/packages/x86_64/``.
+   ``https://huggingface.co/datasets/curvelinux/curve-bin/resolve/main/packages/x86_64/``.
 2. Bootstraps a pure Curve ``lovelibc`` + Clang/LLD 23.1.7 chroot via
    ``repoc -U`` (no glibc and no GCC inside the build chroot) and installs any
    upstream wave artifacts required by the current wave.

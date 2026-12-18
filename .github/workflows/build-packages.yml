@@ -64,7 +64,7 @@ jobs:
       - name: Compute curve-bin cache key
         id: sums
         run: |
-          curl -fsSL --retry 5 "https://huggingface.co/datasets/buhflipexplode/curve-bin/resolve/main/packages/x86_64/SHA256SUMS" -o /tmp/SHA256SUMS
+          curl -fsSL --retry 5 "https://huggingface.co/datasets/curvelinux/curve-bin/resolve/main/packages/x86_64/SHA256SUMS" -o /tmp/SHA256SUMS
           KEY=$(sha256sum /tmp/SHA256SUMS | awk '{print substr($1,1,16)}')
           echo "key=curve-bin-${KEY}" >> "$GITHUB_OUTPUT"
       - name: Plan waves
